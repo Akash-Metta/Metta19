@@ -1,0 +1,13 @@
+{
+  "source_name": "455539_Beverly_Hills_Los_Angeles_3840x2160",
+  "source_type": "video",
+  "total_frames": 488,
+  "processed_frames": 33,
+  "fps": 25.0,
+  "faces_detected": 0,
+  "vehicles_detected": 195,
+  "plates_detected": 4,
+  "processing_time": 1082.2955603599548,
+  "processed_at": "2025-10-23T12:39:32.843724",
+  "method": "Two-stage: Vehicles first, then plates on vehicles"
+}

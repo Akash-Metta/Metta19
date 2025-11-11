@@ -1,0 +1,10 @@
+{
+  "source_name": "Sample-Image-of-Face-Dataset-of-Person-A",
+  "source_type": "image",
+  "faces_detected": 1,
+  "vehicles_detected": 0,
+  "plates_detected": 0,
+  "processing_time": 0.24642252922058105,
+  "processed_at": "2025-10-23T12:41:55.621258",
+  "method": "Two-stage: Vehicles first, then plates on vehicles"
+}

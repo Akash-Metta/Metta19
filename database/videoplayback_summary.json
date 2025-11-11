@@ -1,0 +1,13 @@
+{
+  "source_name": "videoplayback",
+  "source_type": "video",
+  "total_frames": 1007,
+  "processed_frames": 68,
+  "fps": 29.97002997002997,
+  "faces_detected": 32,
+  "vehicles_detected": 46,
+  "plates_detected": 0,
+  "processing_time": 44.91143298149109,
+  "processed_at": "2025-10-22T14:46:40.167338",
+  "method": "Two-stage: Vehicles first, then plates on vehicles"
+}

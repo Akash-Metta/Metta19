@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Upload Videos - Video Analysis System{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">📤 Upload Videos</h1>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-upload"></i> Select Videos to Process</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="videos" class="form-label">Choose video files:</label>
+                        <input type="file" class="form-control" id="videos" name="videos" multiple 
+                               accept=".mp4,.avi,.mov,.mkv,.flv,.wmv" required>
+                        <div class="form-text">
+                            Supported formats: MP4, AVI, MOV, MKV, FLV, WMV. You can select multiple files.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="alert alert-info">
+                            <h6><i class="fas fa-info-circle"></i> Processing Information:</h6>
+                            <ul class="mb-0">
+                                <li>Videos will be processed one after another (sequential processing)</li>
+                                <li>Each frame will be analyzed for faces, vehicles, and license plates</li>
+                                <li>Processing uses distributed computing with parallel detection</li>
+                                <li>Results are automatically saved to the database</li>
+                                <li>You can monitor progress on the dashboard</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fas fa-play"></i> Start Processing
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-cogs"></i> Processing Features</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <h6><i class="fas fa-user-friends"></i> Face Detection</h6>
+                    <p class="small text-muted">MediaPipe BlazeFace - Ultra-fast face detection with keypoints</p>
+                </div>
+
+                <div class="mb-3">
+                    <h6><i class="fas fa-car"></i> Vehicle Detection</h6>
+                    <p class="small text-muted">YOLOv8 Nano - Lightweight vehicle detection (cars, trucks, motorcycles)</p>
+                </div>
+
+                <div class="mb-3">
+                    <h6><i class="fas fa-id-card"></i> License Plate OCR</h6>
+                    <p class="small text-muted">EasyOCR - Optical character recognition for license plates</p>
+                </div>
+
+                <div class="mb-3">
+                    <h6><i class="fas fa-microchip"></i> Distributed Computing</h6>
+                    <p class="small text-muted">ThreadPoolExecutor for parallel processing of detection types</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('videos').addEventListener('change', function(e) {
+    const files = e.target.files;
+    if (files.length > 0) {
+        let totalSize = 0;
+        for (let file of files) {
+            totalSize += file.size;
+        }
+
+        const sizeMB = (totalSize / (1024 * 1024)).toFixed(2);
+        console.log(`Selected ${files.length} files, total size: ${sizeMB} MB`);
+    }
+});
+</script>
+{% endblock %}

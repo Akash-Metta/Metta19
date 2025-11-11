@@ -1,0 +1,231 @@
+{% extends "base.html" %}
+
+{% block title %}Results - Video Analysis System{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">📊 Processing Results</h1>
+
+<!-- Summary Statistics -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-center bg-primary text-white">
+            <div class="card-body">
+                <h3>{{ stats.total_videos }}</h3>
+                <p>Videos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-success text-white">
+            <div class="card-body">
+                <h3>{{ stats.total_faces }}</h3>
+                <p>Faces</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-warning text-white">
+            <div class="card-body">
+                <h3>{{ stats.total_vehicles }}</h3>
+                <p>Vehicles</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-center bg-info text-white">
+            <div class="card-body">
+                <h3>{{ stats.total_license_plates }}</h3>
+                <p>License Plates</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Video Results -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-video"></i> Video Results</h5>
+            </div>
+            <div class="card-body">
+                {% if videos %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Video Name</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for video in videos %}
+                                <tr>
+                                    <td>{{ video }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-primary me-2" onclick="loadVideoResults('{{ video }}')">
+                                            <i class="fas fa-eye"></i> View Details
+                                        </button>
+                                        <button class="btn btn-sm btn-success" onclick="downloadResults('{{ video }}')">
+                                            <i class="fas fa-download"></i> Download
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-video fa-3x mb-3"></i>
+                        <h5>No videos processed yet</h5>
+                        <p>Upload some videos to see results here.</p>
+                        <a href="{{ url_for('upload_videos') }}" class="btn btn-primary">
+                            <i class="fas fa-upload"></i> Upload Videos
+                        </a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Detailed Results -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card" id="detailed-results" style="display: none;">
+            <div class="card-header">
+                <h5><i class="fas fa-list-alt"></i> Detailed Results for <span id="selected-video"></span></h5>
+            </div>
+            <div class="card-body">
+                <div id="results-content"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function loadVideoResults(videoName) {
+    document.getElementById('selected-video').textContent = videoName;
+    document.getElementById('detailed-results').style.display = 'block';
+
+    fetch(`/api/results/${encodeURIComponent(videoName)}`)
+        .then(response => response.json())
+        .then(data => {
+            displayDetailedResults(data);
+        })
+        .catch(error => {
+            alert('Failed to load results: ' + error.message);
+        });
+}
+
+function displayDetailedResults(data) {
+    const container = document.getElementById('results-content');
+
+    let html = '<div class="row">';
+
+    // Faces
+    if (data.faces && data.faces.length > 0) {
+        html += `
+            <div class="col-12 mb-4">
+                <h6><i class="fas fa-user"></i> Faces (${data.faces.length})</h6>
+                <div class="row">
+        `;
+
+        data.faces.forEach(face => {
+            html += `
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        <img src="/image/${face.face_image_path}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                        <div class="card-body">
+                            <small>
+                                Frame: ${face.frame_number}<br>
+                                Time: ${face.timestamp.toFixed(2)}s<br>
+                                Confidence: ${(face.confidence * 100).toFixed(1)}%
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += '</div></div>';
+    }
+
+    // Vehicles
+    if (data.vehicles && data.vehicles.length > 0) {
+        html += `
+            <div class="col-12 mb-4">
+                <h6><i class="fas fa-car"></i> Vehicles (${data.vehicles.length})</h6>
+                <div class="row">
+        `;
+
+        data.vehicles.forEach(vehicle => {
+            html += `
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        <img src="/image/${vehicle.vehicle_image_path}" class="card-img-top" style="height: 150px; object-fit: cover;">
+                        <div class="card-body">
+                            <small>
+                                Type: ${vehicle.vehicle_type}<br>
+                                Frame: ${vehicle.frame_number}<br>
+                                Time: ${vehicle.timestamp.toFixed(2)}s<br>
+                                Confidence: ${(vehicle.confidence * 100).toFixed(1)}%
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += '</div></div>';
+    }
+
+    // License Plates
+    if (data.license_plates && data.license_plates.length > 0) {
+        html += `
+            <div class="col-12 mb-4">
+                <h6><i class="fas fa-id-card"></i> License Plates (${data.license_plates.length})</h6>
+                <div class="row">
+        `;
+
+        data.license_plates.forEach(plate => {
+            html += `
+                <div class="col-md-3 mb-3">
+                    <div class="card">
+                        <img src="/image/${plate.plate_image_path}" class="card-img-top" style="height: 100px; object-fit: cover;">
+                        <div class="card-body">
+                            <h6 class="text-primary">${plate.plate_text}</h6>
+                            <small>
+                                Frame: ${plate.frame_number}<br>
+                                Time: ${plate.timestamp.toFixed(2)}s<br>
+                                Confidence: ${(plate.confidence * 100).toFixed(1)}%
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+
+        html += '</div></div>';
+    }
+
+    html += '</div>';
+
+    if (!data.faces || data.faces.length === 0 && 
+        !data.vehicles || data.vehicles.length === 0 &&
+        !data.license_plates || data.license_plates.length === 0) {
+        html = '<p class="text-muted">No detections found in this video.</p>';
+    }
+
+    container.innerHTML = html;
+}
+
+function downloadResults(videoName) {
+    // This would implement result download functionality
+    alert(`Download functionality for ${videoName} would be implemented here.`);
+}
+</script>
+{% endblock %}

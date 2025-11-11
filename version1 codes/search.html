@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+
+{% block title %}Search - Video Analysis System{% endblock %}
+
+{% block content %}
+<h1 class="mb-4">🔍 Search Database</h1>
+
+<div class="row">
+    <!-- License Plate Search -->
+    <div class="col-md-4 mb-4">
+        <div class="card search-card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5><i class="fas fa-id-card"></i> License Plate Search</h5>
+            </div>
+            <div class="card-body">
+                <form id="license-plate-form">
+                    <div class="mb-3">
+                        <label for="plate-text" class="form-label">License Plate Number:</label>
+                        <input type="text" class="form-control" id="plate-text" placeholder="e.g., ABC123" required>
+                        <div class="form-text">Enter full or partial license plate text</div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-search"></i> Search Plates
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Face Search -->
+    <div class="col-md-4 mb-4">
+        <div class="card search-card h-100">
+            <div class="card-header bg-success text-white">
+                <h5><i class="fas fa-user"></i> Face Recognition Search</h5>
+            </div>
+            <div class="card-body">
+                <form id="face-search-form" enctype="multipart/form-data">
+                    <div class="mb-3">
+                        <label for="suspect-image" class="form-label">Suspect Photo:</label>
+                        <input type="file" class="form-control" id="suspect-image" accept="image/*" required>
+                        <div class="form-text">Upload a clear photo of the person</div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="threshold" class="form-label">Similarity Threshold:</label>
+                        <input type="range" class="form-range" id="threshold" min="0.3" max="0.9" step="0.1" value="0.6">
+                        <div class="form-text">Current: <span id="threshold-value">0.6</span></div>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">
+                        <i class="fas fa-search"></i> Search Faces
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Vehicle Search -->
+    <div class="col-md-4 mb-4">
+        <div class="card search-card h-100">
+            <div class="card-header bg-warning text-white">
+                <h5><i class="fas fa-car"></i> Vehicle Search</h5>
+            </div>
+            <div class="card-body">
+                <form id="vehicle-search-form">
+                    <div class="mb-3">
+                        <label for="vehicle-type" class="form-label">Vehicle Type:</label>
+                        <select class="form-select" id="vehicle-type" required>
+                            <option value="">Select vehicle type...</option>
+                            <option value="car">Car</option>
+                            <option value="truck">Truck</option>
+                            <option value="motorcycle">Motorcycle</option>
+                            <option value="bus">Bus</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">
+                        <i class="fas fa-search"></i> Search Vehicles
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Search Results -->
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card" id="results-card" style="display: none;">
+            <div class="card-header">
+                <h5><i class="fas fa-list"></i> Search Results <span id="results-count" class="badge bg-primary"></span></h5>
+            </div>
+            <div class="card-body">
+                <div id="search-results"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading spinner -->
+<div class="text-center mt-4" id="loading-spinner" style="display: none;">
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Searching...</span>
+    </div>
+    <p class="mt-2">Searching database...</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Update threshold display
+document.getElementById('threshold').addEventListener('input', function(e) {
+    document.getElementById('threshold-value').textContent = e.target.value;
+});
+
+// License Plate Search
+document.getElementById('license-plate-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const plateText = document.getElementById('plate-text').value.trim();
+
+    if (!plateText) {
+        alert('Please enter a license plate number');
+        return;
+    }
+
+    searchLicensePlate(plateText);
+});
+
+// Face Search
+document.getElementById('face-search-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const imageFile = document.getElementById('suspect-image').files[0];
+    const threshold = document.getElementById('threshold').value;
+
+    if (!imageFile) {
+        alert('Please select a suspect image');
+        return;
+    }
+
+    searchFace(imageFile, threshold);
+});
+
+// Vehicle Search
+document.getElementById('vehicle-search-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const vehicleType = document.getElementById('vehicle-type').value;
+
+    if (!vehicleType) {
+        alert('Please select a vehicle type');
+        return;
+    }
+
+    searchVehicle(vehicleType);
+});
+
+function showLoading() {
+    document.getElementById('loading-spinner').style.display = 'block';
+    document.getElementById('results-card').style.display = 'none';
+}
+
+function hideLoading() {
+    document.getElementById('loading-spinner').style.display = 'none';
+}
+
+function displayResults(results, type) {
+    hideLoading();
+
+    const resultsCard = document.getElementById('results-card');
+    const resultsContainer = document.getElementById('search-results');
+    const resultsCount = document.getElementById('results-count');
+
+    resultsCount.textContent = results.length;
+    resultsCard.style.display = 'block';
+
+    if (results.length === 0) {
+        resultsContainer.innerHTML = '<p class="text-muted">No matches found.</p>';
+        return;
+    }
+
+    let html = '<div class="row">';
+
+    results.forEach(result => {
+        html += `
+            <div class="col-md-4 mb-3">
+                <div class="card">
+                    <div class="card-body">
+                        <h6 class="card-title">Video: ${result.video_name}</h6>
+                        <p class="card-text small">
+                            <strong>Time:</strong> ${result.timestamp.toFixed(2)}s<br>
+                            <strong>Frame:</strong> ${result.frame_number}<br>
+                            <strong>Confidence:</strong> ${(result.confidence * 100).toFixed(1)}%<br>
+                            ${result.match_score ? `<strong>Match Score:</strong> ${(result.match_score * 100).toFixed(1)}%<br>` : ''}
+                            ${result.plate_text ? `<strong>Plate:</strong> ${result.plate_text}<br>` : ''}
+                            ${result.vehicle_type ? `<strong>Type:</strong> ${result.vehicle_type}<br>` : ''}
+                        </p>
+                        ${result.image_path ? `
+                            <img src="/image/${result.image_path}" class="img-fluid rounded" 
+                                 style="max-height: 150px; width: 100%; object-fit: cover;"
+                                 alt="Detection">
+                        ` : ''}
+                    </div>
+                </div>
+            </div>
+        `;
+    });
+
+    html += '</div>';
+    resultsContainer.innerHTML = html;
+}
+
+function searchLicensePlate(plateText) {
+    showLoading();
+
+    fetch('/api/search/license_plate', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({plate_text: plateText})
+    })
+    .then(response => response.json())
+    .then(data => {
+        displayResults(data.results, 'license_plate');
+    })
+    .catch(error => {
+        hideLoading();
+        alert('Search failed: ' + error.message);
+    });
+}
+
+function searchFace(imageFile, threshold) {
+    showLoading();
+
+    const formData = new FormData();
+    formData.append('suspect_image', imageFile);
+    formData.append('threshold', threshold);
+
+    fetch('/api/search/face', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        displayResults(data.results, 'face');
+    })
+    .catch(error => {
+        hideLoading();
+        alert('Face search failed: ' + error.message);
+    });
+}
+
+function searchVehicle(vehicleType) {
+    showLoading();
+
+    fetch('/api/search/vehicle', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({vehicle_type: vehicleType})
+    })
+    .then(response => response.json())
+    .then(data => {
+        displayResults(data.results, 'vehicle');
+    })
+    .catch(error => {
+        hideLoading();
+        alert('Vehicle search failed: ' + error.message);
+    });
+}
+</script>
+{% endblock %}

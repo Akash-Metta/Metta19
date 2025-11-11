@@ -1,0 +1,21 @@
+# Core Web Framework
+flask==3.0.0
+werkzeug==3.0.1
+
+# Computer Vision & Video Processing
+opencv-python==4.8.1.78
+
+# AI Models
+ultralytics==8.1.0
+
+# OCR (Windows compatible)
+easyocr==1.7.1
+
+# Image Processing
+numpy==1.24.3
+Pillow==10.1.0
+
+# For face recognition (optional - may need Visual C++)
+# Uncomment if you can install dlib:
+# dlib==19.24.2
+# face-recognition==1.3.0

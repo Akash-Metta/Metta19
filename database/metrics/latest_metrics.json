@@ -1,0 +1,31 @@
+{
+  "timestamp": "2025-10-23T14:24:13.988792",
+  "face_detection": {
+    "avg_time": 0.4259033799171448,
+    "total_detections": 8,
+    "true_positives": 7,
+    "false_positives": 0,
+    "accuracy": 1.0
+  },
+  "vehicle_detection": {
+    "avg_time": 0.5006552934646606,
+    "total_detections": 8,
+    "true_positives": 1,
+    "false_positives": 0,
+    "accuracy": 1.0
+  },
+  "plate_detection": {
+    "avg_time": 0.680727481842041,
+    "total_detections": 1,
+    "true_positives": 0,
+    "false_positives": 0,
+    "accuracy": 0.0,
+    "two_stage_count": 0,
+    "full_frame_count": 0
+  },
+  "overall": {
+    "total_processing_time": 5.525567054748535,
+    "frames_processed": 8,
+    "avg_frame_time": 0.6906958818435669
+  }
+}

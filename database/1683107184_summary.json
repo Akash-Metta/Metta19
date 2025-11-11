@@ -1,0 +1,10 @@
+{
+  "source_name": "1683107184",
+  "source_type": "image",
+  "faces_detected": 0,
+  "vehicles_detected": 8,
+  "plates_detected": 1,
+  "processing_time": 4.7283923625946045,
+  "processed_at": "2025-10-23T12:41:49.384614",
+  "method": "Two-stage: Vehicles first, then plates on vehicles"
+}

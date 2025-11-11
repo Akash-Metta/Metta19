@@ -1,0 +1,13 @@
+{
+  "source_name": "people-detection",
+  "source_type": "video",
+  "total_frames": 596,
+  "processed_frames": 40,
+  "fps": 12.0,
+  "faces_detected": 0,
+  "vehicles_detected": 0,
+  "plates_detected": 0,
+  "processing_time": 6.393049240112305,
+  "processed_at": "2025-10-23T12:19:39.743224",
+  "method": "Two-stage: Vehicles first, then plates on vehicles"
+}

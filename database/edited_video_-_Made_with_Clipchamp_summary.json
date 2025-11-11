@@ -1,0 +1,13 @@
+{
+  "source_name": "edited_video_-_Made_with_Clipchamp",
+  "source_type": "video",
+  "total_frames": 106,
+  "processed_frames": 8,
+  "fps": 30.0,
+  "faces_detected": 7,
+  "vehicles_detected": 1,
+  "plates_detected": 0,
+  "processing_time": 5.525567054748535,
+  "processed_at": "2025-10-23T14:24:13.983882",
+  "method": "Two-stage: Vehicles first, then plates on vehicles"
+}
